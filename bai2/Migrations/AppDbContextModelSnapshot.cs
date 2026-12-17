@@ -33,9 +33,8 @@ namespace bai2.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Grade")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("Grade")
+                        .HasColumnType("float");
 
                     b.HasKey("Id");
 

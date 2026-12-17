@@ -46,12 +46,13 @@
             // dgvSinhVien
             // 
             dgvSinhVien.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvSinhVien.Location = new Point(83, 150);
+            dgvSinhVien.Location = new Point(70, 137);
             dgvSinhVien.Name = "dgvSinhVien";
             dgvSinhVien.RowHeadersWidth = 51;
             dgvSinhVien.Size = new Size(568, 276);
             dgvSinhVien.TabIndex = 1;
             dgvSinhVien.CellContentClick += dgvSinhVien_CellContentClick;
+            dgvSinhVien.SelectionChanged += dgvSinhVien_SelectionChanged;
             // 
             // label1
             // 
@@ -147,7 +148,7 @@
             // lblTrangThai
             // 
             lblTrangThai.AutoSize = true;
-            lblTrangThai.Location = new Point(698, 189);
+            lblTrangThai.Location = new Point(644, 191);
             lblTrangThai.Name = "lblTrangThai";
             lblTrangThai.Size = new Size(50, 20);
             lblTrangThai.TabIndex = 12;

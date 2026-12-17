@@ -1,11 +1,5 @@
 using bai2.Models;
-using Microsoft.EntityFrameworkCore; // Đổi thành using System.Data.Entity; nếu bạn dùng EF6
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+using Microsoft.EntityFrameworkCore;
 
 namespace bai2
 {
@@ -18,7 +12,7 @@ namespace bai2
 
         private async void Form1_Load(object sender, EventArgs e)
         {
-            lblTrangThai.Text = "Sẵn sàng. Hãy chạy Migration trước khi dùng (xem README.md).";
+            lblTrangThai.Text = "Sẵn sàng.";
             await TaiDanhSach();
         }
 
@@ -30,6 +24,7 @@ namespace bai2
                 using (var context = new AppDbContext())
                 {
                     List<Student> danhSach = await context.Students.ToListAsync();
+                    dgvSinhVien.AutoGenerateColumns = true;
                     dgvSinhVien.DataSource = null;
                     dgvSinhVien.DataSource = danhSach;
                     lblTrangThai.Text = $"Đã tải {danhSach.Count} sinh viên.";
@@ -43,13 +38,18 @@ namespace bai2
             }
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private async void btnTaiLai_Click(object sender, EventArgs e)
         {
-            using (var context = new AppDbContext())
+            await TaiDanhSach();
+        }
+
+        // ===== Chọn dòng -> hiển thị lên ô nhập =====
+        private void dgvSinhVien_SelectionChanged(object sender, EventArgs e)
+        {
+            if (dgvSinhVien.CurrentRow?.DataBoundItem is Student sv)
             {
-                List<Student> students = context.Students.ToList();
-                dgvSinhVien.DataSource = null;
-                dgvSinhVien.DataSource = students;
+                txtHoTen.Text = sv.FullName;
+                txtDiem.Text = sv.Grade.ToString();
             }
         }
 
@@ -59,30 +59,20 @@ namespace bai2
             if (string.IsNullOrWhiteSpace(txtHoTen.Text))
             {
                 MessageBox.Show("Vui lòng nhập họ tên!");
-                txtHoTen.Focus();
                 return;
             }
-
-            string rawDiem = txtDiem.Text.Trim().Replace(',', '.');
-            if (!double.TryParse(rawDiem, NumberStyles.Any, CultureInfo.InvariantCulture, out double diem))
+            if (!double.TryParse(txtDiem.Text, out double diem))
             {
-                MessageBox.Show("Điểm không hợp lệ! Vui lòng nhập số (ví dụ: 8 hoặc 8.5).");
-                txtDiem.Focus();
+                MessageBox.Show("Điểm không hợp lệ!");
                 return;
             }
-
             try
             {
                 using (var context = new AppDbContext())
                 {
-                    context.Students.Add(new Student
-                    {
-                        FullName = txtHoTen.Text.Trim(),
-                        Grade = diem
-                    });
+                    context.Students.Add(new Student { FullName = txtHoTen.Text, Grade = diem });
                     await context.SaveChangesAsync();
                 }
-
                 lblTrangThai.Text = "Đã thêm sinh viên mới!";
                 lblTrangThai.ForeColor = System.Drawing.Color.DarkGreen;
                 txtHoTen.Clear();
@@ -93,7 +83,6 @@ namespace bai2
             {
                 lblTrangThai.Text = "Lỗi: " + ex.Message;
                 lblTrangThai.ForeColor = System.Drawing.Color.Red;
-                MessageBox.Show("Lỗi khi thêm:\n" + (ex.InnerException?.Message ?? ex.Message));
             }
         }
 
@@ -110,30 +99,26 @@ namespace bai2
                 MessageBox.Show("Vui lòng nhập họ tên!");
                 return;
             }
-
-            string rawDiem = txtDiem.Text.Trim().Replace(',', '.');
-            if (!double.TryParse(rawDiem, NumberStyles.Any, CultureInfo.InvariantCulture, out double diemMoi))
+            if (!double.TryParse(txtDiem.Text, out double diemMoi))
             {
                 MessageBox.Show("Điểm không hợp lệ!");
                 return;
             }
-
             try
             {
                 using (var context = new AppDbContext())
                 {
-                    Student sv = await context.Students.FindAsync(svDangChon.Id);
+                    Student? sv = await context.Students.FindAsync(svDangChon.Id);
                     if (sv != null)
                     {
-                        sv.FullName = txtHoTen.Text.Trim();
+                        sv.FullName = txtHoTen.Text;
                         sv.Grade = diemMoi;
                         await context.SaveChangesAsync();
                     }
                 }
-
+                await TaiDanhSach();
                 lblTrangThai.Text = "Đã cập nhật thông tin!";
                 lblTrangThai.ForeColor = System.Drawing.Color.DarkGreen;
-                await TaiDanhSach();
             }
             catch (Exception ex)
             {
@@ -150,32 +135,29 @@ namespace bai2
                 MessageBox.Show("Vui lòng chọn một dòng để xóa!");
                 return;
             }
-
             DialogResult ketQua = MessageBox.Show(
                 $"Bạn có chắc muốn xóa \"{svDangChon.FullName}\"?",
                 "Xác nhận xóa",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question
-            );
+                MessageBoxIcon.Question);
             if (ketQua != DialogResult.Yes) return;
 
             try
             {
                 using (var context = new AppDbContext())
                 {
-                    Student sv = await context.Students.FindAsync(svDangChon.Id);
+                    Student? sv = await context.Students.FindAsync(svDangChon.Id);
                     if (sv != null)
                     {
                         context.Students.Remove(sv);
                         await context.SaveChangesAsync();
                     }
                 }
-
-                lblTrangThai.Text = "Đã xóa sinh viên!";
-                lblTrangThai.ForeColor = System.Drawing.Color.DarkGreen;
                 txtHoTen.Clear();
                 txtDiem.Clear();
                 await TaiDanhSach();
+                lblTrangThai.Text = "Đã xóa sinh viên!";
+                lblTrangThai.ForeColor = System.Drawing.Color.DarkGreen;
             }
             catch (Exception ex)
             {
@@ -184,11 +166,7 @@ namespace bai2
             }
         }
 
-        private async void btnTaiLai_Click(object sender, EventArgs e)
-        {
-            await TaiDanhSach();
-        }
-
+        // ===== LINQ: Lọc sinh viên đạt =====
         private async void btnLocDat_Click(object sender, EventArgs e)
         {
             try
@@ -199,7 +177,6 @@ namespace bai2
                         .Where(sv => sv.Grade >= 5)
                         .OrderByDescending(sv => sv.Grade)
                         .ToListAsync();
-
                     dgvSinhVien.DataSource = null;
                     dgvSinhVien.DataSource = ketQua;
                     lblTrangThai.Text = $"Tìm thấy {ketQua.Count} sinh viên đạt (>=5).";
