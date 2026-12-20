@@ -40,16 +40,17 @@
             btnTaiLai = new Button();
             btnLocDat = new Button();
             lblTrangThai = new Label();
+            cboLop = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)dgvSinhVien).BeginInit();
             SuspendLayout();
             // 
             // dgvSinhVien
             // 
             dgvSinhVien.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvSinhVien.Location = new Point(70, 137);
+            dgvSinhVien.Location = new Point(-5, 137);
             dgvSinhVien.Name = "dgvSinhVien";
             dgvSinhVien.RowHeadersWidth = 51;
-            dgvSinhVien.Size = new Size(568, 276);
+            dgvSinhVien.Size = new Size(781, 276);
             dgvSinhVien.TabIndex = 1;
             dgvSinhVien.CellContentClick += dgvSinhVien_CellContentClick;
             dgvSinhVien.SelectionChanged += dgvSinhVien_SelectionChanged;
@@ -148,17 +149,27 @@
             // lblTrangThai
             // 
             lblTrangThai.AutoSize = true;
-            lblTrangThai.Location = new Point(644, 191);
+            lblTrangThai.Location = new Point(12, 421);
             lblTrangThai.Name = "lblTrangThai";
             lblTrangThai.Size = new Size(50, 20);
             lblTrangThai.TabIndex = 12;
             lblTrangThai.Text = "label4";
+            // 
+            // cboLop
+            // 
+            cboLop.FormattingEnabled = true;
+            cboLop.Location = new Point(612, 62);
+            cboLop.Name = "cboLop";
+            cboLop.Size = new Size(151, 28);
+            cboLop.TabIndex = 13;
+            cboLop.Text = "Lớp:";
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(cboLop);
             Controls.Add(lblTrangThai);
             Controls.Add(btnLocDat);
             Controls.Add(btnTaiLai);
@@ -173,6 +184,7 @@
             Controls.Add(dgvSinhVien);
             Name = "Form1";
             Text = "Form1";
+            Load += Form1_Load;
             ((System.ComponentModel.ISupportInitialize)dgvSinhVien).EndInit();
             ResumeLayout(false);
             PerformLayout();
@@ -193,5 +205,6 @@
         private Button btnTaiLai;
         private Button btnLocDat;
         private Label lblTrangThai;
+        private ComboBox cboLop;
     }
 }

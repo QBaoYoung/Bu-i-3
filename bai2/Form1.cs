@@ -14,6 +14,7 @@ namespace bai2
         {
             lblTrangThai.Text = "Sẵn sàng.";
             await TaiDanhSach();
+            await TaiLop();
         }
 
         // ===== READ =====
@@ -23,10 +24,13 @@ namespace bai2
             {
                 using (var context = new AppDbContext())
                 {
-                    List<Student> danhSach = await context.Students.ToListAsync();
+                    List<Student> danhSach = await context.Students
+                        .Include(s => s.Class1)
+                        .ToListAsync();
                     dgvSinhVien.AutoGenerateColumns = true;
                     dgvSinhVien.DataSource = null;
                     dgvSinhVien.DataSource = danhSach;
+                    CauHinhLuoi();
                     lblTrangThai.Text = $"Đã tải {danhSach.Count} sinh viên.";
                     lblTrangThai.ForeColor = System.Drawing.Color.DarkGreen;
                 }
@@ -66,11 +70,17 @@ namespace bai2
                 MessageBox.Show("Điểm không hợp lệ!");
                 return;
             }
+            if (cboLop.SelectedValue is not int classId)
+            {
+                MessageBox.Show("Vui lòng chọn lớp!");
+                return;
+            }
+
             try
             {
                 using (var context = new AppDbContext())
                 {
-                    context.Students.Add(new Student { FullName = txtHoTen.Text, Grade = diem });
+                    context.Students.Add(new Student { FullName = txtHoTen.Text, Grade = diem, Class1Id = classId });
                     await context.SaveChangesAsync();
                 }
                 lblTrangThai.Text = "Đã thêm sinh viên mới!";
@@ -174,6 +184,7 @@ namespace bai2
                 using (var context = new AppDbContext())
                 {
                     List<Student> ketQua = await context.Students
+                        .Include(s => s.Class1)
                         .Where(sv => sv.Grade >= 5)
                         .OrderByDescending(sv => sv.Grade)
                         .ToListAsync();
@@ -197,6 +208,24 @@ namespace bai2
                 txtHoTen.Text = sv.FullName;
                 txtDiem.Text = sv.Grade.ToString();
             }
+
+        }
+        private async Task TaiLop()
+        {
+            using var context = new AppDbContext();
+            cboLop.DataSource = await context.Classes.ToListAsync();
+            cboLop.DisplayMember = "FullName";
+            cboLop.ValueMember = "Id";
+        }
+    
+    private void CauHinhLuoi()
+        {
+            dgvSinhVien.Columns["Class1"].Visible = false;       // ẩn cột Class1
+            
+
+            dgvSinhVien.Columns["FullName"].HeaderText = "Họ tên";
+            dgvSinhVien.Columns["Grade"].HeaderText = "Điểm";
+            dgvSinhVien.Columns["TenLop"].HeaderText = "Tên lớp";
         }
     }
-}
+    }

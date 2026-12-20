@@ -21,7 +21,7 @@ namespace bai2.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("bai2.Models.Student", b =>
+            modelBuilder.Entity("bai2.Models.Class1", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -33,12 +33,50 @@ namespace bai2.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.HasKey("Id");
+
+                    b.ToTable("Classes");
+                });
+
+            modelBuilder.Entity("bai2.Models.Student", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Class1Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<double>("Grade")
                         .HasColumnType("float");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Class1Id");
+
                     b.ToTable("Students");
+                });
+
+            modelBuilder.Entity("bai2.Models.Student", b =>
+                {
+                    b.HasOne("bai2.Models.Class1", "Class1")
+                        .WithMany("Students")
+                        .HasForeignKey("Class1Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Class1");
+                });
+
+            modelBuilder.Entity("bai2.Models.Class1", b =>
+                {
+                    b.Navigation("Students");
                 });
 #pragma warning restore 612, 618
         }
